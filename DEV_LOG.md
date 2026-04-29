@@ -4,6 +4,54 @@
 
 有意义的实现工作、建模决策、验证结果和剩余风险都记录在这里。条目要简洁，但要能让工程师复现当时的判断。
 
+## 2026-04-29 - 从 0 开始的业务/物理讲解 Notebook
+
+### 目标
+
+为不熟悉代码、业务和物理场景的读者新增一个可会前预演的入门 Notebook，帮助解释短路平台阻抗投切推荐系统的业务定位、物理模型、数据口径、当前能力和待确认问题。
+
+### 改动
+
+- 新增 `notebooks/00_from_zero_business_physics_walkthrough.ipynb`。
+- 将 `impedance_model.py` 的核心算法源码按章节嵌入该 Notebook，去掉脚本末尾主程序块，保留函数、类、查找表和推荐引擎。
+- 在该 Notebook 中补充完整 pipeline 拆解章节，可从原始 Excel 跑到模型验证、Notebook 输出目录和推荐结果。
+- 扩展 `1.1 内嵌核心算法源码：导入、阻抗查找表`，补充面向业务沟通的解释、会议话术、四个阻抗柜汇总表和 block 互斥规则示例。
+- 更新 `notebooks/README.md`，加入新 Notebook 的用途说明。
+- 更新 `.gitignore`，忽略 Notebook 练习输出目录 `notebooks/_outputs/`。
+- 更新 `PLAN.md`，记录本次文档/Notebook 任务范围。
+
+### 决策
+
+- 入门 Notebook 内嵌核心算法，便于学习和会前预演；长期维护源仍以 `impedance_model.py` 为准。
+- 内嵌源码去掉 `if __name__ == '__main__'` 主程序块，避免运行 Notebook 时自动写正式产物。
+- 内嵌源码将 `PROJECT_ROOT` 改为 Notebook 友好的路径逻辑，其余核心函数、类和查找表保持与当前 `impedance_model.py` 一致。
+- Notebook 练习产物写到 `notebooks/_outputs/00_from_zero/`，避免覆盖正式 `data/processed/` 和 `docs/` 产物。
+- 讲解中明确区分当前可做的起始推荐、离线验证结果，以及尚不能承诺的现场三次内收敛。
+- 将业务会议问题清单放进 Notebook，方便会前直接使用。
+
+### 验证
+
+- 已验证 Notebook JSON 格式可解析。
+- 已运行关键导入、数据加载、解析和推荐代码片段：
+  - 原始数据加载：983 条记录。
+  - 模型数据准备：957 条可建模记录。
+  - `CAL-6kA-3P(400V).pdf` 可解析为 6000A、3P、400V、`three_phase`。
+  - 直接目标示例可生成 Top-K 推荐。
+- 已验证 Notebook 内嵌算法路径不依赖外部 `import impedance_model as im`：
+  - 内嵌算法暴露 63 个名称到 Notebook 内部 `im` 命名空间。
+  - 原始数据加载：983 条记录。
+  - 模型数据准备：957 条可建模记录。
+  - 离线验证整体电流 MAPE：3.002%。
+  - 直接目标示例可生成推荐结果。
+- 已验证 `1.1` 新增示例代码：
+  - 四个设备均可从 `DEVICE_MAP` 汇总展示。
+  - `reactor_before` 的 block 示例可正常展开。
+
+### 剩余风险
+
+- Notebook 用于讲解和预演，不替代正式模型验收。
+- 开会前仍需要根据业务同事关注点补充具体案例或截图。
+
 ## 2026-04-29 - 仓库整理与基线提交
 
 ### 目标
